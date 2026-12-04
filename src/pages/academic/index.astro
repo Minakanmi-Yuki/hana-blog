@@ -362,6 +362,29 @@ const headings = [
   <ResearchProjectSection
     projects={[
       {
+        title: 'GraSLA',
+        description:
+          'A lightweight spatial-language-action model that uses 6-DoF grasp hypotheses as geometric priors for robotic manipulation.',
+        category: 'Robotic Manipulation',
+        role: 'Maintainer',
+        status: 'active',
+        links: [
+          { type: 'arxiv', href: 'https://arxiv.org/abs/2611.15659', label: 'Paper' },
+          { type: 'website', href: 'https://minakanmi-yuki.github.io/GraSLA/', label: 'Website' },
+          { type: 'github', href: 'https://github.com/Minakanmi-Yuki/GraSLA', label: 'GitHub' },
+          {
+            type: 'huggingface',
+            href: 'https://huggingface.co/datasets/jibaoyuan/GraSLA-LIBERO',
+            label: 'Dataset'
+          },
+          {
+            type: 'huggingface',
+            href: 'https://huggingface.co/jibaoyuan/GraSLA',
+            label: 'Model'
+          }
+        ]
+      },
+      {
         title: 'GraRe',
         description:
           'A grasp candidate re-ranking framework that improves frozen 6-DoF grasp detectors with candidate attributes, local geometry, and object context.',
