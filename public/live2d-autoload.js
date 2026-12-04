@@ -2,6 +2,7 @@
 ;(() => {
   if (window.__hanaLive2D?.booting || window.__hanaLive2D?.loaded) return
   const config = document.currentScript.dataset
+  const useEnglish = config.lang === 'en'
   const desktop = window.matchMedia('(min-width: 768px)')
   let draw = null
   let frame = null
@@ -120,8 +121,12 @@
       window.initWidget({
         waifuPath: config.messages,
         cdnPath: config.modelPath,
-        tools: ['hitokoto', 'photo', 'info', 'quit']
+        tools: useEnglish ? ['photo', 'info', 'quit'] : ['hitokoto', 'photo', 'info', 'quit']
       })
+      if (useEnglish) {
+        const toggleLabel = document.querySelector('#waifu-toggle span')
+        if (toggleLabel) toggleLabel.textContent = 'Mascot'
+      }
       controller.booting = false
       controller.loaded = true
       window.dispatchEvent(new Event('live2d:ready'))

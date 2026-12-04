@@ -62,9 +62,9 @@ const statusColors = {
         }
 
         return (
-          <div class='group relative overflow-hidden rounded-2xl border border-border bg-card transition-all hover:border-foreground/25 hover:shadow-lg'>
+          <div class='group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:border-foreground/25 hover:shadow-lg'>
             {imagePath && images[imagePath] && (
-              <div class='relative h-48 overflow-hidden'>
+              <div class='relative h-48 shrink-0 overflow-hidden'>
                 <Image
                   class='h-full w-full object-cover transition-transform group-hover:scale-105'
                   src={images[imagePath]()}
@@ -82,7 +82,7 @@ const statusColors = {
               </div>
             )}
             
-            <div class='p-4 sm:p-5 xl:p-6'>
+            <div class='flex grow flex-col p-4 sm:p-5 xl:p-6'>
               <div class='mb-3'>
                 <div class='flex items-start justify-between gap-2'>
                   <p class='m-0 text-xl text-foreground transition-colors group-hover:text-primary'>
@@ -112,11 +112,17 @@ const statusColors = {
                 )}
               </div>
               
-              <p class='mb-4 text-muted-foreground leading-relaxed'>
+              <p
+                lang='en'
+                class:list={[
+                  'mb-4 hyphens-auto text-pretty break-words text-justify',
+                  'text-sm leading-normal text-muted-foreground [text-justify:inter-character]'
+                ]}
+              >
                 {project.description}
               </p>
               
-              <div class='flex flex-wrap gap-2'>
+              <div class='mt-auto flex flex-wrap gap-2'>
                 {project.links.map((link) => {
                   const iconConfig = linkIconSet[link.type] || { type: 'icon', name: 'earth' }
                   return (

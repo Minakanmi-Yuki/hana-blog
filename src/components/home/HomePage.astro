@@ -1,0 +1,133 @@
+---
+import { Image } from 'astro:assets'
+
+import avatar from '@/assets/avatar.png'
+import { DeferredImage } from '@/components/basic'
+import { Button, Icon, Label, Spoiler } from '@/components/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import config from '@/site-config'
+
+import BlogStats from './BlogStats.astro'
+import GitHubActivityCalendar from './GitHubActivityCalendar.astro'
+import Section from './Section.astro'
+
+const localePrefix = Astro.currentLocale === 'en' ? '/en' : ''
+
+const education = [
+  {
+    university: 'National University of Defense Technology',
+    degree: 'Master of Engineering in Electronic Information',
+    dates: 'September 2025 – Present',
+    badge: '/images/education/nudt-badge.png',
+    href: 'https://www.nudt.edu.cn/'
+  },
+  {
+    university: 'South China Normal University',
+    degree: 'Bachelor of Engineering in Artificial Intelligence',
+    dates: 'September 2021 – July 2025',
+    badge: '/images/education/scnu-badge.png',
+    href: 'https://www.scnu.edu.cn/'
+  }
+]
+---
+
+<PageLayout
+  lang='en'
+  meta={{
+    title: 'Home',
+    description: 'Hana’s personal website on embodied AI and multi-agent reinforcement learning.'
+  }}
+  highlightColor='#659EB966'
+>
+  <main class='flex w-full flex-col items-center' data-pagefind-body>
+    <section class='animate mb-10 flex flex-col items-center' id='content-header'>
+      <div class='flex items-center gap-x-4 sm:gap-x-6'>
+        <Image
+          src={avatar}
+          alt='Hana’s profile picture'
+          class='h-24 w-auto shrink-0 rounded-lg border p-1 sm:h-36'
+          loading='eager'
+        />
+        <div class='flex min-w-0 flex-col gap-y-4'>
+          <h1 class='text-3xl font-bold'>{config.author_en}</h1>
+          <div class='flex flex-wrap gap-1'>
+            <Label title='China'>
+              <Icon name='location' class='size-4' slot='icon' />
+            </Label>
+            <Label
+              title='GitHub'
+              as='a'
+              href='https://github.com/Minakanmi-Yuki'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              <Icon name='github' class='size-4' slot='icon' />
+            </Label>
+            <Label title='Email' as='a' href='mailto:2849633943@qq.com'>
+              <Icon name='email' class='size-4' slot='icon' />
+            </Label>
+            <Label
+              title='Scholar'
+              as='a'
+              href='https://scholar.google.com/citations?user=rnH0TkIAAAAJ&hl=en'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              <Icon name='document' class='size-4' slot='icon' />
+            </Label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id='content' class='animate flex w-full flex-col gap-y-10 md:w-4/5 lg:w-5/6'>
+      <Section title='About'>
+        <p class='text-muted-foreground'>Master’s student / <Spoiler>Cola enthusiast 🥤</Spoiler></p>
+        <p class='text-muted-foreground'>
+          I am pursuing a Master of Engineering in Electronic Information at the National University
+          of Defense Technology (NUDT). I earned a Bachelor of Engineering in Artificial
+          Intelligence from South China Normal University in 2025. My research focuses on
+          <strong>embodied AI</strong> and <strong>multi-agent reinforcement learning (MARL)</strong>.
+        </p>
+        <Button
+          title='More about me'
+          class='w-fit self-end'
+          href={`${localePrefix}/about`}
+          style='ahead'
+        />
+      </Section>
+
+      <Section title='Education'>
+        {
+          education.map(({ university, degree, dates, badge, href }) => (
+            <a
+              href={href}
+              target='_blank'
+              rel='noopener noreferrer'
+              class='flex items-start gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/25 hover:bg-muted/30 sm:gap-4 sm:p-5'
+            >
+              <DeferredImage
+                src={badge}
+                alt=''
+                width={64}
+                height={64}
+                defer={false}
+                class='size-12 shrink-0 object-contain sm:size-16'
+              />
+              <div class='min-w-0'>
+                <h3 class='text-base font-semibold leading-snug text-foreground'>{university}</h3>
+                <p class='mt-1 text-sm leading-relaxed text-muted-foreground'>{degree}</p>
+                <p class='mt-1 text-xs text-muted-foreground'>{dates}</p>
+              </div>
+            </a>
+          ))
+        }
+      </Section>
+
+      <Section title='Statistics'>
+        <BlogStats blogStartDate={new Date('2025-12-18')} />
+      </Section>
+      <GitHubActivityCalendar username='Minakanmi-Yuki' />
+    </div>
+  </main>
+</PageLayout>

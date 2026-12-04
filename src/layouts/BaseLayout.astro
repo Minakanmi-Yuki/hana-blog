@@ -13,20 +13,22 @@ import '@/assets/styles/app.css'
 interface Props {
   meta: SiteMeta
   highlightColor?: string
+  lang?: 'en' | 'zh'
 }
 
 const {
   meta: { articleDate, description = config.description, ogImage, title },
-  highlightColor
+  highlightColor,
+  lang
 } = Astro.props
 
-const currentLocale = Astro.currentLocale || 'zh'
-const langAttr = currentLocale === 'en' ? 'en' : 'zh'
+const langAttr = lang ?? (Astro.currentLocale === 'en' ? 'en' : 'zh')
+const author = lang === 'en' ? config.author_en : config.author
 ---
 
 <html lang={langAttr}>
   <head>
-    <BaseHead {articleDate} {description} {ogImage} {title} />
+    <BaseHead {articleDate} {author} {description} {ogImage} {title} />
     <ThemeProvider />
     <!-- Google tag (gtag.js) -->
     <script is:inline async src='https://www.googletagmanager.com/gtag/js?id=G-23SWRT8LTH'></script>
@@ -53,12 +55,12 @@ const langAttr = currentLocale === 'en' ? 'en' : 'zh'
       )
     }
     <div class='w-full max-w-[70rem] px-4 sm:px-7 lg:px-10'>
-      <Header />
+      <Header {lang} />
       <slot />
-      <Footer />
+      <Footer {author} />
     </div>
 
-    <Live2D />
+    <Live2D {lang} />
     <script>
       import '../scripts/page-interactions'
     </script>

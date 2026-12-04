@@ -2,12 +2,19 @@
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import Icon from './Icon.astro'
 
+interface Props {
+  lang?: 'en' | 'zh'
+}
+
+const { lang } = Astro.props
+const useEnglish = lang === 'en'
+
 // 获取当前语言
 const currentLocale = Astro.currentLocale || 'zh'
 
 // 定义语言映射
 const languages = {
-  zh: '中文',
+  zh: useEnglish ? 'Chinese' : '中文',
   en: 'English'
 } as const
 
@@ -16,6 +23,10 @@ const safeCurrentLocale = (currentLocale === 'zh' || currentLocale === 'en') ? c
 
 // 计算目标语言
 const targetLocale = safeCurrentLocale === 'zh' ? 'en' : 'zh'
+const switchLabel = useEnglish
+  ? `Switch to the ${languages[targetLocale]} site`
+  : `切换到${languages[targetLocale]}`
+const buttonLabel = languages[useEnglish ? targetLocale : safeCurrentLocale]
 
 // 获取当前页面路径（不包含语言前缀）
 const currentPath = Astro.url.pathname
@@ -53,13 +64,13 @@ if (targetUrl !== '/' && targetUrl.endsWith('/')) {
 <button 
   id="language-switch-btn"
   class="box-content rounded-md border p-1.5 transition-colors hover:bg-border md:group-[.not-top]:rounded-xl"
-  title={`切换到${languages[targetLocale]}`}
+  title={switchLabel}
   data-target-url={targetUrl}
 >
-  <span class="sr-only">{`切换到${languages[targetLocale]}`}</span>
+  <span class="sr-only">{switchLabel}</span>
   <div class="flex items-center gap-1">
     <Icon name="earth" class="size-4" />
-    <span class="text-xs font-medium">{languages[safeCurrentLocale]}</span>
+    <span class="text-xs font-medium">{buttonLabel}</span>
   </div>
 </button>
 
@@ -76,4 +87,4 @@ if (targetUrl !== '/' && targetUrl.endsWith('/')) {
       })
     }
   })
-</script> 
+</script>

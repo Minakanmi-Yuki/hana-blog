@@ -4,18 +4,24 @@ import widgetUrl from '../../../vendor/live2d/0.9.2/waifu-tips.js?url'
 import messagesUrl from '../../../vendor/live2d/0.9.2/waifu-tips.json?url'
 import styleUrl from '../../../vendor/live2d/0.9.2/waifu.css?url'
 
+interface Props {
+  lang?: 'en' | 'zh'
+}
+
+const { lang } = Astro.props
 const baseUrl = import.meta.env.BASE_URL
 ---
 
 <div
   id='live2d-config'
   hidden
-  data-source={`${baseUrl}live2d-autoload.js?v=20261117-lite-v2-120fps`}
+  data-source={`${baseUrl}live2d-autoload.js?v=20261205-english-home`}
   data-engine={engineUrl}
   data-widget={widgetUrl}
   data-messages={messagesUrl}
   data-style={styleUrl}
   data-model-path={`${baseUrl}live2d-api/`}
+  data-lang={lang}
 >
 </div>
 
@@ -64,6 +70,10 @@ const baseUrl = import.meta.env.BASE_URL
 <style>
   :global(#waifu-tips) {
     animation: none !important;
+  }
+
+  :global(#live2d-config[data-lang='en'] ~ #waifu #waifu-tips) {
+    display: none;
   }
 
   @media (max-width: 767px) {

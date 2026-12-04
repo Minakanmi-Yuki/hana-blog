@@ -67,7 +67,7 @@ export const theme: ThemeUserConfig = {
     /** Enable displaying a "Astro & Axi theme powered" link in your site's footer. */
     credits: true,
     /** Optional details about the social media accounts for this site. */
-    social: { github: 'https://github.com/Axi404/Axi-Blog' }
+    social: { github: 'https://github.com/Minakanmi-Yuki' }
   },
 
   content: {

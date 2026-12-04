@@ -1,8 +1,14 @@
 ---
-import config from '@/site-config'
+import type { iconsType } from '@/types'
 
 import { Icon } from '@/components/user'
+import config from '@/site-config'
 
+interface Props {
+  author?: string
+}
+
+const { author = config.author } = Astro.props
 const year = new Date().getFullYear()
 const footerConf = config.footer || {}
 
@@ -33,7 +39,7 @@ const socialLinks = {
         }
         <span>
           © {year}
-          {config.author} &
+          {author} &
           <a href='/terms/list'>Site policy</a>
         </span>
         {
@@ -61,7 +67,7 @@ const socialLinks = {
               href={url as string}
               aria-label={platform}
             >
-              <Icon name={platform as any} />
+              <Icon name={platform as iconsType} />
             </a>
           ))
         }
