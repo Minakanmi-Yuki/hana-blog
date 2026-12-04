@@ -82,31 +82,33 @@ const statusColors = {
               </div>
             )}
             
-            <div class='p-6'>
-              <div class='mb-3 flex items-start justify-between'>
-                <div class='flex-1'>
-                  <p class='text-xl text-foreground group-hover:text-primary transition-colors'>
+            <div class='p-4 sm:p-5 xl:p-6'>
+              <div class='mb-3'>
+                <div class='flex items-start justify-between gap-2'>
+                  <p class='m-0 text-xl text-foreground transition-colors group-hover:text-primary'>
                     {project.title}
                   </p>
-                  {(project.category || project.role) && (
-                    <div class='mt-1 flex flex-wrap items-center gap-2'>
-                      {project.category && (
-                        <span class='text-sm text-muted-foreground'>{project.category}</span>
-                      )}
-                      {project.role && (
-                        <span
-                          class='whitespace-nowrap rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary'
-                        >
-                          {project.role}
-                        </span>
-                      )}
-                    </div>
+                  {!imagePath && project.status && (
+                    <span
+                      class={cn('shrink-0 rounded-full px-2 py-1 text-xs font-medium', statusColors[project.status])}
+                    >
+                      {project.status.charAt(0).toUpperCase() + project.status.slice(1)}
+                    </span>
                   )}
                 </div>
-                {!imagePath && project.status && (
-                  <span class={cn('px-2 py-1 text-xs font-medium rounded-full', statusColors[project.status])}>
-                    {project.status.charAt(0).toUpperCase() + project.status.slice(1)}
-                  </span>
+                {(project.category || project.role) && (
+                  <div class='mt-1 flex items-center gap-2 whitespace-nowrap'>
+                    {project.category && (
+                      <span class='text-xs text-muted-foreground min-[360px]:text-sm'>
+                        {project.category}
+                      </span>
+                    )}
+                    {project.role && (
+                      <span class='rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary'>
+                        {project.role}
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
               
