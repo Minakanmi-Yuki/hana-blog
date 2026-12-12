@@ -374,6 +374,14 @@ export const paperReadingMetadata: Record<string, PaperReadingMetadata> = {
       { type: 'github', href: 'https://github.com/HybridRobotics/supermimic' }
     ]
   },
+  '2612.06021': {
+    links: [
+      { type: 'website', href: 'https://roboterax.github.io/Fast-RUA/' },
+      { type: 'github', href: 'https://github.com/roboterax/Fast-RUA' },
+      { type: 'model', href: 'https://huggingface.co/Haodong082399/Fast-RUA-27B-RL' },
+      { type: 'dataset', href: 'https://huggingface.co/datasets/zhide730/Fast-RUA-SFT-Action-Reasoning' }
+    ]
+  },
 
   // Language models
   '1810.04805': {
