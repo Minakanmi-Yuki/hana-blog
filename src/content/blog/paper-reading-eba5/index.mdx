@@ -1,7 +1,7 @@
 ---
 title: 'Paper Reading: Embodied AI 5'
 publishDate: 2026-5-24
-updatedDate: 2026-8-11
+updatedDate: 2026-12-13
 description: 从零开始的Embodied AI研究生活。
 heroImage: { src: 'https://pic.hana0721.top/42175762_p0_master1200.6m4jay5vlg.webp', color: '#8C8275' }
 category: 'research'
@@ -250,4 +250,30 @@ GtG 2.0 是对 GtG 1.0 的一次现实化改造。旧版本假定点云完整、
 第一阶段的 GPG 从原始点云和 Navier–Stokes 深度补全点云中用 Darboux frame 生成 7-DoF 候选，关闭异常点剔除，合并两套候选后按 5 mm/1° 做 NMS。第二阶段对每个候选提取夹爪两指之间的 inside 点和外部 context 点，各用 FPS 最多保留 70 个，并把坐标变换到夹爪局部坐标系。每个节点只有 5 维特征 `[x,y,z, inside/outside one-hot]`，最多 140 个节点，以 `k=5` 的 kNN 建图；Position/Label encoder 后接 3 层 SAGEConv、逐元素变换、global max-pooling 和 MLP 输出质量分数。
 
 模型由 5 个独立训练的 GNN 组成，平均预测作为集成结果，总参数约 0.57M（单模型约 0.11M）。训练标签重新根据 GraspNet 几何检查修正：碰撞为 `-1`，高摩擦但不可执行为 `-0.5`，可行质量归一化到 `[0,1]`；每 10 个 epoch 动态重采样所有可行样本、5 万碰撞负样本和 5 万低质量负样本，Adam、学习率 `0.01`、MSE 训练 500 epoch。GraspNet hypothesis-and-test 的 RealSense/Kinect 平均 AP 为 53.42/47.00，明显高于同类轻量 GNN；inside-only、inside+outside、ensemble 的子集 AP 依次为 45.29、48.57、53.69。Kinect v1 加 Delta 机械臂的 9 个家居物体、5 个杂乱场景中成功 30/33（91%），场景完成率 100%。论文明确承认 novel split 仍落后 seen，GPG 产生大量低质量候选；更强候选生成、未见物体泛化和端到端单阶段模型是后续方向。
+</ArxivRating>
+
+## SuperMimic
+
+<ArxivRating
+  id='2610.28480'
+  publication='CoRL2026 Oral'
+  tldr='在可微的世界模型里练空翻，落地时的扣分能一路传回起跳时的动作。'
+  rank={4}
+>
+
+![Figure 6(d) · G1 真机原地空翻，相邻画面间隔 0.2 秒](https://pic.hana0721.top/supermimic-fig6d-flip.51f0ci9rvu.webp)
+
+跑步、跳舞、空翻，换的是 Reference Motion，动的都是同一台 G1。SuperMimic 用一个可微的 World Model 学习身体动力学，让同一个 Policy 跟踪这些动作。看[这组真机空翻](https://arxiv.org/pdf/2610.28480#page=9)时我就在想，**如果落地没站稳，怎么知道起跳时膝盖该不该再多伸一点？**
+
+![Figure 2 · 从左到右依次为仿真采样、拟合世界模型和更新策略。雪花表示冻结参数，火焰表示更新参数。](https://pic.hana0721.top/supermimic-fig2-training.41ywzc70q2.webp)
+
+顺着 [Figure 2](https://arxiv.org/pdf/2610.28480#page=4) 从左往右看，当前 Policy 先在 MuJoCo 里采样，World Model 从 Replay Buffer 抽出连续 8 帧，照着记录的 Action 预测身体怎么动。[GenCoord 版](https://github.com/HybridRobotics/supermimic/blob/278681ec185fe031a30c63b17cd6ca0eb9102f1b/src/supermimic/representations.py#L446-L495)用一个 MLP 预测速度变化量，再积分得到姿态。接着冻结模型，从 Buffer 抽一个起点，让 Policy 在模型里重新跑 32 步（0.64 秒）。[Buffer 里没存 Reward](https://github.com/HybridRobotics/supermimic/blob/278681ec185fe031a30c63b17cd6ca0eb9102f1b/src/supermimic/runners/supermimic_runner.py#L322-L337) 也没关系，每步把预测的姿态、速度和示范一比就能[当场算分](https://github.com/HybridRobotics/supermimic/blob/278681ec185fe031a30c63b17cd6ca0eb9102f1b/src/supermimic/envs/world_model_env.py#L92-L120)，再结合末端估值就能训练 Critic。
+
+我觉得最妙的是右侧向上的[蓝色虚线](https://github.com/HybridRobotics/supermimic/blob/278681ec185fe031a30c63b17cd6ca0eb9102f1b/src/supermimic/learners/policy_learner.py#L83-L124)。[DreamerV3](https://arxiv.org/pdf/2301.04104#page=6) 用 REINFORCE 调整动作概率，SuperMimic 则用 BPTT 把梯度传回 Policy。**冻结了模型参数，照样能求回报对动作的导数。** 只要这 32 步覆盖起跳和落地，就能从落地时的扣分往回推，估计起跳时膝关节指令该往哪调。
+
+![Figure 5 · 左图比较每秒推演步数，右图比较达到同一训练回报所需的想象步数](https://pic.hana0721.top/supermimic-fig5-efficiency.6wrl54m7hm.webp)
+
+[Figure 5](https://arxiv.org/pdf/2610.28480#page=8) 把效率拆开来看。左图灰色区域是训练常用的并行规模，World Model 的推演速度超过 MuJoCo Warp 的 **10 倍**。右图更有意思，两边都在模型里练 LAFAN1 的走路、跑步和冲刺。沿着 64× 的横线从右往左看，蓝色的 SuperMimic 只用约 **1/64 的想象步数**就追平了橙色 PPO-WM 的最佳训练回报。换算成训练时间，还得算上反传的开销。
+
+**简单瑞评一下**，同一个 Policy 能在真机上侧滚、空翻，确实很漂亮。可模型能猜对 G1 会摔，就一定能猜对膝盖多伸一点会让它站稳，还是摔得更重吗？另外，[13 万段动作零失败](https://arxiv.org/pdf/2610.28480#page=17)测的都是训练集。如果训练时删掉所有空翻，测试时再给一段空翻示范，G1 还翻得过去吗？
 </ArxivRating>

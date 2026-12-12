@@ -368,6 +368,12 @@ export const paperReadingMetadata: Record<string, PaperReadingMetadata> = {
     ]
   },
   '1910.14218': { links: [{ type: 'website', href: 'https://sites.google.com/view/s4ggrapsing' }] },
+  '2610.28480': {
+    links: [
+      { type: 'website', href: 'https://supermimic.github.io/' },
+      { type: 'github', href: 'https://github.com/HybridRobotics/supermimic' }
+    ]
+  },
 
   // Language models
   '1810.04805': {
