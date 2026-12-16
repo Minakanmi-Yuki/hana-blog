@@ -1,7 +1,7 @@
 ---
 title: 'Paper Reading: Embodied AI 5'
 publishDate: 2026-5-24
-updatedDate: 2026-12-13
+updatedDate: 2026-12-16
 description: 从零开始的Embodied AI研究生活。
 heroImage: { src: 'https://pic.hana0721.top/42175762_p0_master1200.6m4jay5vlg.webp', color: '#8C8275' }
 category: 'research'
@@ -309,4 +309,38 @@ Fast-RUA 延续了 [Code as Policies](https://code-as-policies.github.io/) 的�
 ![Figure 6B · 真机三盘汉诺塔，按从左到右、从上到下的顺序看，七步搬完](https://pic.hana0721.top/fast-rua-fig6b-hanoi.67ybl4y39y.webp?v=42ca7c5)
 
 **真机实验主要验证了 Sim2Real 迁移。** 不使用真机示范训练，模型在五项任务中共[尝试 50 次，成功 35 次](https://arxiv.org/pdf/2612.06021v3#page=8)。但插笔入杯、拼算式、开抽屉放积木都有对应的[仿真训练数据](https://github.com/roboterax/Fast-RUA/blob/bba5aa2b754c86c197594027b56680a32a670ad8/docs/real_robot.md#L7-L38)，单独展示的[三盘汉诺塔](https://arxiv.org/pdf/2612.06021v3#page=7)也有 14 条示范。这些结果对**新任务泛化**的支撑有限。我更希望看到按任务类型留出的实验，例如从后训练中去掉所有汉诺塔示范，再测试七步搬运的成功率。
+</ArxivRating>
+
+## Spatial-Language-Action
+
+<ArxivRating
+  id='2611.08373'
+  wrapMetadata
+  tldr='训练 π₀.₅ 时，用三维基础模型 OmniVGGT 的空间特征监督 VLA 的视觉 Token。'
+  rank={3}
+>
+
+![Figure 2 · 左侧是仿真，右侧是真机。每组依次为 RGB 图像、空间对齐前后预测的深度图和真实深度图](https://pic.hana0721.top/sla-fig2-depth-probe.232qdqhbr0.webp?v=252044d)
+
+仅靠二维图像学习动作，VLA 的视觉 Token 往往缺少三维空间信息。为了直观地展示这一点，作者沿用了前作 [Spatial Forcing](https://arxiv.org/html/2510.12276v1#S2.F3) 的实验，冻结 VLA，只训练一个 DPT Head 从视觉 Token 预测深度。对比 [Figure 2](https://arxiv.org/pdf/2611.08373v1#page=6) 右上角的两张预测图，可以看到对齐前很难分辨锅和夹爪，加入空间对齐后，连锅沿的轮廓都清晰了许多。
+
+**因此，SLA 在训练 VLA 预测动作的同时，用三维基础模型的特征对齐 VLA 的视觉 Token。** 前作只在下游微调时做对齐，而 SLA 从 π₀.₅ 的预训练权重出发，在[六个机器人数据集](https://arxiv.org/pdf/2611.08373v1#page=9)上持续预训练时就开始对齐。
+
+![Figure 1 · 中间的虚线表示空间对齐，冻结的 OmniVGGT 为 π₀.₅ 的视觉 Token 提供监督](https://pic.hana0721.top/sla-fig1-framework.7zrakqxupo.webp?v=252044d)
+
+顺着 [Figure 1](https://arxiv.org/pdf/2611.08373v1#page=1) 中间的虚线看，π₀.₅ 和冻结的 [OmniVGGT](https://arxiv.org/abs/2511.10560) 收到同一组多视角 RGB 图像。以主相机里锅沿所在的 Patch 为例，OmniVGGT 把最后一层的[单视角和跨视角特征](https://github.com/OpenHelix-Team/Spatial-Forcing/blob/d283b75ab2b92c45a043c8f17cdf57be2d294b2b/SLA/src/omnivggt/models/omnivggt_aggregator.py#L238-L258)拼起来，再加上位置编码，插值到 π₀.₅ 的视觉网格上，就得到了这个位置的空间特征 $y_i$。
+
+π₀.₅ 这边，PaliGemma 的 18 层 Transformer 都有对应锅沿的 Token。做[多层融合](https://github.com/OpenHelix-Team/Spatial-Forcing/blob/d283b75ab2b92c45a043c8f17cdf57be2d294b2b/SLA/src/openpi/external_config/train_robotwin.py#L35-L48)时，先用共享的 MLP 投影各层特征，再根据每层 Token 算出 [Sigmoid 门控权重](https://github.com/OpenHelix-Team/Spatial-Forcing/blob/d283b75ab2b92c45a043c8f17cdf57be2d294b2b/SLA/src/openpi/models/projectors.py#L55-L75)，逐通道加权求和得到 $z_i$。融合后，只需**对齐同一视角、同一位置的特征**，即把余弦距离 $1-\cos(z_i,y_i)$ 对所有有效位置取平均，乘以 0.5 加到原来的 [Flow Matching 损失](https://github.com/OpenHelix-Team/Spatial-Forcing/blob/d283b75ab2b92c45a043c8f17cdf57be2d294b2b/SLA/src/openpi/models/pi0_align.py#L47-L72)上。
+
+这种特征蒸馏的好处是，即使示范数据里只有 RGB 图像，也能用 OmniVGGT 提供三维监督。如果还有深度图和相机标定参数，也可以一并交给它。部署时则直接去掉整个对齐分支。
+
+![Figure 4 · RoboTwin 随机场景成功率随持续预训练数据量的变化](https://pic.hana0721.top/sla-fig4-scaling.4n8kqdhad9.webp?v=252044d)
+
+对比 [Figure 4](https://arxiv.org/pdf/2611.08373v1#page=14) 最右侧的三角形和圆点就能看出提前对齐的收益。用同样多的预训练数据，只在微调时对齐，RoboTwin 随机场景下的成功率为 57.1%，两个阶段都对齐则达到 **72.3%**。
+
+![Figure 6 F、G · 抓取同一块手表，上排桌面静止，下排桌面先降后升](https://pic.hana0721.top/sla-fig6fg-watch.2oce01bs1p.webp?v=252044d)
+
+[抓手表的实验](https://arxiv.org/pdf/2611.08373v1#page=19)更直观。微调时桌面始终静止，测试时让桌面在夹爪下探的过程中先降后升。此时 SLA 的成功率为 **78%**，而 π₀.₅ 为 44%。
+
+**简单瑞评一下**，手表还是那块手表，变的是夹爪离它还有多远。登顶 [RoboDojo 真机榜](https://robodojo-benchmark.com/leaderboard?bench=realworld)的 SLA-Preview 也用三种机器人的示范做过联合微调。所以我更愿意把 SLA 看作一种实用的视觉表征增强方法。现有实验对已学技能的鲁棒性很有说服力，对**新任务泛化**的支撑还有限。
 </ArxivRating>

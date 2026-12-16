@@ -382,6 +382,13 @@ export const paperReadingMetadata: Record<string, PaperReadingMetadata> = {
       { type: 'dataset', href: 'https://huggingface.co/datasets/zhide730/Fast-RUA-SFT-Action-Reasoning' }
     ]
   },
+  '2611.08373': {
+    links: [
+      { type: 'website', href: 'https://embodiedsla.github.io/' },
+      { type: 'github', href: 'https://github.com/OpenHelix-Team/Spatial-Forcing/tree/master/SLA' },
+      { type: 'model', href: 'https://huggingface.co/collections/haofuly/sla-collection' }
+    ]
+  },
 
   // Language models
   '1810.04805': {
