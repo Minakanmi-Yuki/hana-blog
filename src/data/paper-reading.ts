@@ -389,6 +389,13 @@ export const paperReadingMetadata: Record<string, PaperReadingMetadata> = {
       { type: 'model', href: 'https://huggingface.co/collections/haofuly/sla-collection' }
     ]
   },
+  '2607.27205': {
+    links: [
+      { type: 'website', href: 'https://h-embodvis.github.io/TurboVLA/' },
+      { type: 'github', href: 'https://github.com/H-EmbodVis/TurboVLA' },
+      { type: 'model', href: 'https://huggingface.co/H-EmbodVis/TurboVLA' }
+    ]
+  },
 
   // Language models
   '1810.04805': {

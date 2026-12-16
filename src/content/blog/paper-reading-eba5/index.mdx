@@ -346,3 +346,23 @@ Fast-RUA 延续了 [Code as Policies](https://code-as-policies.github.io/) 的�
 
 **简单瑞评一下**，手表还是那块手表，变的是夹爪离它还有多远。登顶 [RoboDojo 真机榜](https://robodojo-benchmark.com/leaderboard?bench=realworld)的 SLA-Preview 也用三种机器人的示范做过联合微调。所以我更愿意把 SLA 看作一种实用的视觉表征增强方法。现有实验对已学技能的鲁棒性很有说服力，对**新任务泛化**的支撑还有限。
 </ArxivRating>
+
+## TurboVLA
+
+<ArxivRating
+  id='2607.27205'
+  wrapMetadata
+  tldr='去掉 LLM，0.2B 的策略在 RTX 4090 上推理只需 31.2 ms，占用 0.9 GiB 显存。'
+  rank={2}
+>
+
+![Figure 3 · DINOv3 和 BERT 分别编码图像和指令，双向注意力融合两路特征，动作解码器再接入机器人状态](https://pic.hana0721.top/turbovla-fig3-architecture.2oce02qjji.webp?v=3b9da07)
+
+看 [Figure 3](https://arxiv.org/html/2607.27205v3#S3.F3)，TurboVLA 本质上就是个带语言条件的多任务 ACT。DINOv3 编码图像，冻结的 BERT 编码指令，中间用 6 层[双向注意力](https://github.com/H-EmbodVis/TurboVLA/blob/fe9f5eb94ed6b16bb2f0228533f64864c1673a05/turbovla/models/components/fusion.py#L204-L276)融合图文特征。拼上机器人状态后，[解码器](https://github.com/H-EmbodVis/TurboVLA/blob/fe9f5eb94ed6b16bb2f0228533f64864c1673a05/turbovla/models/action_head.py#L35-L65)一次预测一段动作，照着示范做 [L1 回归](https://github.com/H-EmbodVis/TurboVLA/blob/fe9f5eb94ed6b16bb2f0228533f64864c1673a05/turbovla/training/trainer.py#L648-L659)。
+
+最有意思的是 [Table 3](https://arxiv.org/html/2607.27205v3#S4.F5)。在 LIBERO 上，**把整句指令换成任务编号，成功率只从 97.6% 掉到 96.6%。** Object 这组连编号都不用给，照样有 99.8%。
+
+在 [RoboTwin 2.0](https://arxiv.org/html/2607.27205v3#A3.SS1.fig2) 上，0.4B 版用双向注意力替代直接拼接，成功率从 82.58% 提到 88.06%。测试指令是新的，50 个任务却在[训练时](https://arxiv.org/html/2607.27205v3#A1.SS2)全见过。DINOv3 的预训练权重贡献了多少？论文连这组消融都没做。
+
+**简单瑞评一下**，这篇最有说服力的是 [31.2 ms](https://arxiv.org/html/2607.27205v3#A2.SS2)。至于泛化，看 [Piper 真机实验](https://arxiv.org/html/2607.27205v3#S4.F4)，四个任务各给了 [65 条示范](https://arxiv.org/html/2607.27205v3#S4.SS1)做微调。见到扑克牌就往右移，见到订书机就按，光看物体就能猜到任务。**我倒想看看，让它把订书机往右移，它还会不会上去按一下。**
+</ArxivRating>
