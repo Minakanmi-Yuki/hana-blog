@@ -76,6 +76,30 @@ const headings = [
     publications={[
       {
         title:
+          'Towards Generalist 6-DoF Grasp Quality Estimation via Equivariant Heterogeneous Graph Networks',
+        authors: [
+          { name: 'Jibao Yuan', isMe: true, isEqual: true },
+          { name: 'Zixiang Zhao', isEqual: true },
+          { name: 'Wensong Xu', isEqual: true },
+          { name: 'Shaofei Chen', role: 'corresponding' }
+        ],
+        venue: 'arXiv preprint',
+        year: '2026',
+        type: 'preprint',
+        abstract:
+          '6-DoF grasping in clutter requires both pose generation and quality estimation. Modern detectors achieve strong pose generation, yet inaccurate quality estimation remains the primary bottleneck to reliable execution. While post-hoc re-ranking alleviates this bottleneck, existing methods rely on detector-specific pose distributions, which limits generalization. We develop GENRE, an efficient, scalable multi-detector training and benchmarking framework. Within GENRE, we propose GE-HGN, a lightweight, plug-and-play generalist estimator that models gripper-surface geometry with an equivariant heterogeneous graph network. On GraspNet-1Billion, it beats 18 baselines and raises average precision (AP) by +13.7/+11.1 on RealSense/Kinect. On EconomicGrasp, it adds +11.3/+11.0 to 63.3/56.2. In zero-shot transfer, it gains +14.8/+10.7 on unseen detectors, +4.6/+4.4 on GraspClutter6D, and +14.3% in real-world success.',
+        links: [
+          { type: 'arxiv', href: 'https://arxiv.org/abs/2612.38039' },
+          { type: 'website', href: 'https://minakanmi-yuki.github.io/GenRe/' },
+          { type: 'demo', href: 'https://minakanmi-yuki.github.io/GenRe/#demo' },
+          { type: 'dataset', href: 'https://huggingface.co/datasets/jibaoyuan/GenRe-Datasets' },
+          { type: 'model', href: 'https://huggingface.co/jibaoyuan/GenRe-Models' },
+          { type: 'code', href: 'https://github.com/Minakanmi-Yuki/GenRe' }
+        ],
+        status: 'preprint'
+      },
+      {
+        title:
           'Puzzle: One Pass Is Not Enough for Open-Vocabulary Remote Sensing Segmentation',
         authors: [
           { name: 'Wensong Xu', isEqual: true },
@@ -113,16 +137,15 @@ const headings = [
         venue: 'arXiv preprint',
         year: '2026',
         type: 'preprint',
-        // Full abstract from arXiv:2611.15659v5.
+        // Full abstract from arXiv:2611.15659v7.
         abstract:
-          'This paper focuses on improving the precision and adaptability of language-conditioned manipulation policies learned through imitation learning. Recently, action-based methods have become mainstream for closed-loop control, yet implicit behavior learning from demonstrations limits their generalization beyond training conditions. To address this, explicit geometric priors offer direct guidance for action prediction. In particular, 6-DoF grasp detection generates diverse grasp hypotheses with explicit approach directions for the gripper. Yet raw hypotheses span multiple regions and lack task semantics, requiring joint reasoning with the scene and instruction. To this end, we propose GraSLA, a lightweight spatial-language-action model with grasp hypotheses as explicit geometric priors. Specifically, it encodes multi-view point clouds, the instruction, and grasp hypotheses, binds task-relevant ones to scene context and task semantics via bidirectional cross-attention, and decodes continuous action chunks. Experiments show that, with 0.29B parameters, 39.5 ms latency, and no robot-data pretraining, GraSLA outperforms existing baselines, achieving 99.3% on LIBERO, 73.7% on LIBERO+, and 53.33% on LIBERO-Pro.',
+          'This paper focuses on improving the precision and adaptability of language-conditioned manipulation policies learned through imitation learning. Recently, action-based methods have become mainstream for closed-loop control, yet implicit behavior learning from demonstrations limits their generalization beyond training conditions. To address this, explicit geometric priors offer direct guidance for action prediction. In particular, 6-DoF grasp detection generates diverse grasp hypotheses with explicit approach directions for the gripper. Yet raw hypotheses span multiple regions and lack task semantics, requiring joint reasoning with the scene and instruction. To this end, we propose GraSLA, a lightweight spatial-language-action model with grasp hypotheses as explicit geometric priors. Specifically, it encodes multi-view point clouds, the instruction, and grasp hypotheses, binds task-relevant ones to scene context and task semantics via bidirectional cross-attention, and decodes continuous action chunks. Experiments show that, with 0.29B parameters, 39.5 ms latency, and no robot-data pretraining, GraSLA outperforms existing baselines, achieving 99.3% on LIBERO, 73.7% on LIBERO+, 53.33% on LIBERO-Pro, and 74.5% on real-world tasks.',
         links: [
           { type: 'arxiv', href: 'https://arxiv.org/abs/2611.15659' },
           { type: 'website', href: 'https://minakanmi-yuki.github.io/GraSLA/' },
-          { type: 'video', href: 'https://www.youtube.com/watch?v=_gQzpMmzDtU' },
-          { type: 'dataset', href: 'https://huggingface.co/datasets/jibaoyuan/GraSLA-LIBERO' },
-          { type: 'model', href: 'https://huggingface.co/jibaoyuan/GraSLA' },
-          // Placeholder code link listed in the paper.
+          { type: 'video', href: 'https://www.youtube.com/watch?v=FY_sRgdKLm0' },
+          { type: 'dataset', href: 'https://huggingface.co/datasets/jibaoyuan/GraSLA-Datasets' },
+          { type: 'model', href: 'https://huggingface.co/jibaoyuan/GraSLA-Models' },
           { type: 'code', href: 'https://github.com/Minakanmi-Yuki/GraSLA' }
         ],
         status: 'preprint'
@@ -165,18 +188,19 @@ const headings = [
         venue: 'Association for the Advancement of Artificial Intelligence (AAAI)',
         year: '2026',
         type: 'conference',
-        // Full abstract from arXiv:2608.00946v3.
+        // Full abstract from arXiv:2608.00946v5.
         abstract:
-          'Existing 6-DoF grasp detectors typically rank grasp candidates by detector confidence. However, our analysis on GraspNet-1Billion shows that detector confidence is often poorly aligned with grasp quality, leaving successful grasp candidates at low ranks. Motivated by this observation, we study whether learned re-ranking can improve candidate ordering while keeping detector parameters and grasp candidates unchanged. We propose GraRe, which estimates grasp quality from candidate attributes, shell-stratified local geometry, and object context. Candidate attributes condition the local geometric and object-context representations, and a Transformer fuses all three feature types. The predicted quality is combined with detector confidence to produce the final ranking. Experiments on GraspNet-1Billion with five frozen detectors show consistent improvements, with gains of up to 13.56 points in Average AP. Real-robot experiments further demonstrate robust grasping in cluttered scenes. These results show that improving candidate ranking provides a practical way to enhance frozen 6-DoF grasp detectors. Project page is available at https://minakanmi-yuki.github.io/grare/.',
+          'Existing 6-DoF grasp detectors typically rank grasp candidates by detector confidence. However, our analysis on GraspNet-1Billion shows that detector confidence is often poorly aligned with grasp quality, leaving successful grasp candidates at low ranks. Motivated by this observation, we study whether learned re-ranking can improve candidate ordering while keeping detector parameters and grasp candidates unchanged. We propose GraRe, which estimates grasp quality from candidate attributes, shell-stratified local geometry, and object context. Candidate attributes condition the local geometric and object-context representations, and a Transformer fuses all three feature types. The predicted quality is combined with detector confidence to produce the final ranking. Experiments on GraspNet-1Billion with five frozen detectors show consistent improvements, with gains of up to 13.56 points in Average AP. Real-robot experiments further demonstrate robust grasping in cluttered scenes. These results show that improving candidate ranking provides a practical way to enhance frozen 6-DoF grasp detectors. The project page is available at https://minakanmi-yuki.github.io/GraRe/.',
         links: [
           { type: 'arxiv', href: 'https://arxiv.org/abs/2608.00946' },
-          { type: 'website', href: 'https://minakanmi-yuki.github.io/grare/' },
-          { type: 'video', href: 'https://www.youtube.com/watch?v=8q7RYite5c4' },
-          { type: 'dataset', href: 'https://huggingface.co/datasets/jibaoyuan/grare-graspnet' },
-          { type: 'model', href: 'https://huggingface.co/jibaoyuan/grare-graspnet' },
-          { type: 'code', href: 'https://github.com/Minakanmi-Yuki/grare' }
+          { type: 'website', href: 'https://minakanmi-yuki.github.io/GraRe/' },
+          { type: 'video', href: 'https://www.youtube.com/watch?v=aIWcI7FvMZw' },
+          { type: 'dataset', href: 'https://huggingface.co/datasets/jibaoyuan/GraRe-Datasets' },
+          { type: 'model', href: 'https://huggingface.co/jibaoyuan/GraRe-Models' },
+          { type: 'code', href: 'https://github.com/Minakanmi-Yuki/GraRe' }
         ],
-        status: 'accepted'
+        status: 'accepted',
+        presentation: 'AAAI 2027 Oral'
       },
       {
         title: 'Construction and Study of an Explainable Logical Reasoning Dataset',
@@ -366,6 +390,30 @@ const headings = [
   <ResearchProjectSection
     projects={[
       {
+        title: 'GenRe',
+        description:
+          'A framework for training and benchmarking 6-DoF grasp quality estimators across detectors and datasets.',
+        category: 'Robotic Grasping',
+        role: 'Core Maintainer',
+        status: 'active',
+        links: [
+          { type: 'arxiv', href: 'https://arxiv.org/abs/2612.38039', label: 'Paper' },
+          { type: 'website', href: 'https://minakanmi-yuki.github.io/GenRe/', label: 'Website' },
+          { type: 'demo', href: 'https://minakanmi-yuki.github.io/GenRe/#demo', label: 'Demo' },
+          { type: 'github', href: 'https://github.com/Minakanmi-Yuki/GenRe', label: 'GitHub' },
+          {
+            type: 'huggingface',
+            href: 'https://huggingface.co/datasets/jibaoyuan/GenRe-Datasets',
+            label: 'Dataset'
+          },
+          {
+            type: 'huggingface',
+            href: 'https://huggingface.co/jibaoyuan/GenRe-Models',
+            label: 'Model'
+          }
+        ]
+      },
+      {
         title: 'GraSLA',
         description:
           'A lightweight spatial-language-action model that uses 6-DoF grasp hypotheses as geometric priors for robotic manipulation.',
@@ -375,16 +423,16 @@ const headings = [
         links: [
           { type: 'arxiv', href: 'https://arxiv.org/abs/2611.15659', label: 'Paper' },
           { type: 'website', href: 'https://minakanmi-yuki.github.io/GraSLA/', label: 'Website' },
-          { type: 'video', href: 'https://www.youtube.com/watch?v=_gQzpMmzDtU', label: 'Video' },
+          { type: 'video', href: 'https://www.youtube.com/watch?v=FY_sRgdKLm0', label: 'Video' },
           { type: 'github', href: 'https://github.com/Minakanmi-Yuki/GraSLA', label: 'GitHub' },
           {
             type: 'huggingface',
-            href: 'https://huggingface.co/datasets/jibaoyuan/GraSLA-LIBERO',
+            href: 'https://huggingface.co/datasets/jibaoyuan/GraSLA-Datasets',
             label: 'Dataset'
           },
           {
             type: 'huggingface',
-            href: 'https://huggingface.co/jibaoyuan/GraSLA',
+            href: 'https://huggingface.co/jibaoyuan/GraSLA-Models',
             label: 'Model'
           }
         ]
@@ -398,17 +446,17 @@ const headings = [
         status: 'active',
         links: [
           { type: 'arxiv', href: 'https://arxiv.org/abs/2608.00946', label: 'Paper' },
-          { type: 'website', href: 'https://minakanmi-yuki.github.io/grare/', label: 'Website' },
-          { type: 'video', href: 'https://www.youtube.com/watch?v=8q7RYite5c4', label: 'Video' },
-          { type: 'github', href: 'https://github.com/Minakanmi-Yuki/grare', label: 'GitHub' },
+          { type: 'website', href: 'https://minakanmi-yuki.github.io/GraRe/', label: 'Website' },
+          { type: 'video', href: 'https://www.youtube.com/watch?v=aIWcI7FvMZw', label: 'Video' },
+          { type: 'github', href: 'https://github.com/Minakanmi-Yuki/GraRe', label: 'GitHub' },
           {
             type: 'huggingface',
-            href: 'https://huggingface.co/datasets/jibaoyuan/grare-graspnet',
+            href: 'https://huggingface.co/datasets/jibaoyuan/GraRe-Datasets',
             label: 'Dataset'
           },
           {
             type: 'huggingface',
-            href: 'https://huggingface.co/jibaoyuan/grare-graspnet',
+            href: 'https://huggingface.co/jibaoyuan/GraRe-Models',
             label: 'Model'
           }
         ]
