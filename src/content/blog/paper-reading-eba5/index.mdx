@@ -1,7 +1,7 @@
 ---
 title: 'Paper Reading: Embodied AI 5'
 publishDate: 2026-5-24
-updatedDate: 2026-12-16
+updatedDate: 2026-12-29
 description: 从零开始的Embodied AI研究生活。
 heroImage: { src: 'https://pic.hana0721.top/42175762_p0_master1200.6m4jay5vlg.webp', color: '#8C8275' }
 category: 'research'
@@ -365,4 +365,26 @@ Fast-RUA 延续了 [Code as Policies](https://code-as-policies.github.io/) 的�
 在 [RoboTwin 2.0](https://arxiv.org/html/2607.27205v3#A3.SS1.fig2) 上，0.4B 版用双向注意力替代直接拼接，成功率从 82.58% 提到 88.06%。测试指令是新的，50 个任务却在[训练时](https://arxiv.org/html/2607.27205v3#A1.SS2)全见过。DINOv3 的预训练权重贡献了多少？论文连这组消融都没做。
 
 **简单瑞评一下**，这篇最有说服力的是 [31.2 ms](https://arxiv.org/html/2607.27205v3#A2.SS2)。至于泛化，看 [Piper 真机实验](https://arxiv.org/html/2607.27205v3#S4.F4)，四个任务各给了 [65 条示范](https://arxiv.org/html/2607.27205v3#S4.SS1)做微调。见到扑克牌就往右移，见到订书机就按，光看物体就能猜到任务。**我倒想看看，让它把订书机往右移，它还会不会上去按一下。**
+</ArxivRating>
+
+## CommitFlow
+
+<ArxivRating
+  id='2609.21908'
+  wrapMetadata
+  tldr='冻结 VLA，根据当前物理状态对 Action Chunk 进行门控，通过学习动作残差修正局部执行偏差。'
+  rank={3}
+>
+
+![Figure 1 · 双臂交接过程中，递出方块的夹爪保持闭合，接收臂调整抓取位姿。](https://pic.hana0721.top/commitflow-fig1.b9s1iw0w6.webp?v=c1cd14a3b)
+
+CommitFlow 采用了典型的残差学习方法对 VLA 进行动作纠偏。以 [Figure 1](https://arxiv.org/pdf/2609.21908v2#page=1) 中的双臂交接为例，接收臂尚未对准方块时，另一侧夹爪提前松开就会导致交接失败。CommitFlow 暂缓释放，待接收臂完成对齐并确认抓稳后再释放方块。
+
+[SCM](https://arxiv.org/pdf/2609.21908v2#page=3) 本质上是一个**动作门控模块**。作者预先定义各阶段的物理条件，用 GRU 根据历史 RGB-D 特征、物体与夹爪的相对位置和关节状态估计当前抓持、接触等状态，据此决定 Action Chunk 中哪些动作保留、暂停或修正。
+
+对于需要修正的动作，[BoundaryFlow](https://arxiv.org/pdf/2609.21908v2#page=4) 以当前观测和 VLA 预测的动作为输入，学习同一状态下专家动作与 VLA 动作的残差 $\Delta A$。[RGC](https://arxiv.org/pdf/2609.21908v2#page=5) 通过正向运动学计算不同权重下 $A_{\mathrm{VLA}}+\alpha\Delta A$ 对应的末端位置，选取满足几何和关节约束的最小权重 $\alpha$。
+
+在 [RoboTwin 2.0 的 11 个任务](https://arxiv.org/pdf/2609.21908v2#page=6)上，π₀.₅ 的平均成功率从 49.4% 提升至 **72.8%**。[真机实验](https://arxiv.org/pdf/2609.21908v2#page=8)相对简单，放置板擦和堆叠三个碗的成功率分别提升了 13 和 10 个百分点。
+
+我更关注的是**残差纠偏对 VLA 原有泛化能力的影响**。作者将方块交接上训练的纠正策略迁移到[麦克风交接](https://arxiv.org/pdf/2609.21908v2#page=7)，验证了相同交互方式下的跨物体迁移。对于 VLA 原本能够完成、但纠正策略训练时未见过的任务，引入纠偏后能否维持原有表现，文中尚未验证。
 </ArxivRating>
