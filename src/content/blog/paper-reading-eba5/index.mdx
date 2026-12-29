@@ -461,3 +461,24 @@ VLaRL 是一篇典型的 Real2Sim2Real 工作。作者用 Franka FR3 为每个�
 
 这里的残差随观测变化，缩放系数却始终是 0.1。后续可以考虑让残差头同时预测一个置信度 $c_t$，衡量这次修正能否提高任务成功率。例如，将残差权重改为 $0.1c_t$，当模型对修正缺乏把握时，执行的动作就更接近原始 VLA 的预测。
 </ArxivRating>
+
+## DyGRO-VLA
+
+<ArxivRating
+  id='2605.17486'
+  publication='ICML 2026'
+  wrapMetadata
+  tldr='用 MoE 缓解多个任务共用一个残差头时的梯度冲突。'
+  rank={2}
+>
+
+![Figure 4 · 离线训练 VLA，随后冻结 VLA，在线训练 Router 和残差专家。](https://pic.hana0721.top/dygro-vla-source.260517486.webp)
+
+作者先用示教数据训练一个轻量级 VLA，通过 Information Bottleneck（IB）保留与动作相关的特征。随后冻结 VLA，在仿真中用 RL 训练多个残差专家。Router 根据任务特征选出几个专家，将它们预测的残差加权求和，再加到 VLA 原本的动作序列上。
+
+从 [LIBERO 的消融实验](https://arxiv.org/pdf/2605.17486#page=8)来看，IB 的作用比较有限，去掉后成功率只下降了 0.3 个百分点。MoE 确实有用，专家数量从 1 增加到 4，成功率从 93.4% 提升到了 97.0%，再加到 8 也只有 97.1%。
+
+LIBERO 恰好有 4 个 Suite，同一个 Suite 内的任务也比较相似。既然训练 Router 时已经用到了 Task ID，直接按 Suite 分配专家，或者用 Task ID 做路由，效果会差多少？
+
+我觉得标题里的 **Cross-Task Scaling** 有些 Overclaim。主实验里固定了 LIBERO 的 40 个任务，增加的是专家数量。至于任务规模扩大后 MoE 还有多大收益，文中没有验证。RoboTwin 2.0 上的 4 个任务也只验证了 Sim2Real，看不出残差策略能否泛化到未见任务。
+</ArxivRating>
