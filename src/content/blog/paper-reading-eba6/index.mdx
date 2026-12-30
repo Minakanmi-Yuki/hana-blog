@@ -1,0 +1,87 @@
+---
+title: 'Paper Reading: Embodied AI 6'
+publishDate: 2026-12-30
+updatedDate: 2026-12-30
+description: 从零开始的Embodied AI研究生活。
+heroImage: { src: 'https://pic.hana0721.top/42175762_p0_master1200.6m4jay5vlg.webp', color: '#8C8275' }
+category: 'research'
+pixivLink: '42175762'
+tags:
+  - 'Paper Reading'
+  - 'embodied ai'
+---
+
+import { ArxivRating, RatingCriteria } from '@/components/advanced'
+
+<RatingCriteria />
+
+import { ManualTOC } from '@/components/advanced'
+
+<ManualTOC
+  title=''
+  categories={[
+    {
+      title: 'Embodied AI Paper Reading',
+      items: [
+        {
+          title: 'Batch 1',
+          href: '/blog/paper-reading-eba1',
+          order: '1'
+        },
+        {
+          title: 'Batch 2',
+          href: '/blog/paper-reading-eba2',
+          order: '2'
+        },
+        {
+          title: 'Batch 3',
+          href: '/blog/paper-reading-eba3',
+          order: '3'
+        },
+        {
+          title: 'Batch 4',
+          href: '/blog/paper-reading-eba4',
+          order: '4'
+        },
+        {
+          title: 'Batch 5',
+          href: '/blog/paper-reading-eba5',
+          order: '5'
+        },
+        {
+          title: 'Batch 6',
+          href: '/blog/paper-reading-eba6',
+          order: '6'
+        }
+      ]
+    }
+  ]}
+/>
+
+## 前言
+
+RL菜鸡开始进军Embodied AI，慢慢积累，提升自己。
+
+## Aegis-VLA
+
+<ArxivRating
+  id='2611.33993'
+  wrapMetadata
+  tldr='冻结 DynamicVLA，用轨迹世界模型提取的运动特征生成动作残差，再根据物体轨迹预测及其不确定性调节纠偏幅度。'
+  rank={2}
+>
+
+抓一个滚动的苹果，等机械臂伸过去，苹果已经滚远了。Aegis-VLA 让 DynamicVLA 照常输出一段动作，同时用一个世界模型预测苹果接下来会滚到哪里。问题是，知道了苹果的轨迹，怎么改机械臂的动作？
+
+![Figure 3 · 世界模型提取运动特征，纠偏模块预测机械臂动作残差，门控逐步决定是否采用以及采用多少。](https://pic.hana0721.top/aegis-vla-fig3.261133993.webp?v=ff909fd15)
+
+图 3(a) 里的世界模型用 CNN 和 GRU 把过去 5 帧双视角图像和对应的末端位姿编码成运动特征 $z$。从 $z$ 估计苹果当前的位置、速度和加速度，按匀加速运动往后推 0.64 秒，再用网络学一个残差，修正苹果偏离匀加速假设的部分。训练时有仿真里的真实物体轨迹做监督，模型还会估计每一步位置预测的不确定性。
+
+到了图 3(b)，作者没有直接拿苹果的位置减去夹爪的位置。**这里做差的是两条机械臂末端轨迹**。一个 MLP 只看 $z$，另一个 GRU 还看 DynamicVLA 给出的动作 $A$，两者都用同一条专家末端轨迹监督。把两者的预测差异和 $z$、$A$ 一起送进 MLP，得到动作残差 $\Delta A$，再用专家动作监督 $A+\Delta A$。
+
+那显式预测的苹果轨迹用在哪？主要在图 3(c) 的[门控](https://arxiv.org/html/2611.33993#S3.SS4)。训练时，只有加上残差后动作更接近专家、误差降幅达到要求，且苹果轨迹预测足够准，这一步才标为允许纠偏。执行时，模型根据预测的苹果和末端位置判断两者是否即将接触。两者越近，残差权重就越小。苹果位置预测的不确定性过高时，直接沿用原动作。
+
+[DOM 仿真](https://arxiv.org/html/2611.33993#S4.SS2)上的成功率从 45.44% 提升到了 **56.72%**。额外推理开销确实比较小，单张 4090 上生成 20 步动作只多了约 12 ms。
+
+整套方法看下来，我觉得工程堆砌的成分比较重。光是纠偏就要预测物体轨迹、两条末端轨迹，最后再叠一系列门控阈值。既然要靠世界模型判断什么时候能改、能改多少，我更想知道它往后预测 0.64 秒到底会偏多远。论文对这点没怎么验证，实验也只做了仿真，没有真机结果。
+</ArxivRating>
