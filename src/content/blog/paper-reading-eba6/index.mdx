@@ -1,7 +1,7 @@
 ---
 title: 'Paper Reading: Embodied AI 6'
 publishDate: 2026-12-30
-updatedDate: 2026-12-30
+updatedDate: 2026-12-31
 description: 从零开始的Embodied AI研究生活。
 heroImage: { src: 'https://pic.hana0721.top/99749488_p0_master1200.83an1pr7zr.webp', color: '#7A8791' }
 category: 'research'
@@ -108,4 +108,24 @@ RL菜鸡开始进军Embodied AI，慢慢积累，提升自己。
 [LIBERO-90 的 6 个任务](https://arxiv.org/html/2612.18383#S4.SS2)上，每个任务给 3 条示教，九种扰动下 RVS 的平均成功率是 52.4%，直接在最终动作上加残差也有 49.3%，两者差距不显著。[真机](https://arxiv.org/html/2612.18383#S4.SS5)只做了一个抓取放置任务，换了三种摆法，成功次数从 9/30 提到了 22/30。
 
 整体看下来是个中规中矩的 Few-shot 检索方法。免训练确实省事，但换个任务还是得专门采示教、建库，我觉得有点鸡肋。
+</ArxivRating>
+
+## V-GPS
+
+<ArxivRating
+  id='2410.13816'
+  wrapMetadata
+  tldr='让 VLA 对同一个观测采样多个候选动作，再用一个离线训练的 Critic 给动作打分。换一个 VLA，仍然可以复用这个 Critic。'
+  rank={3}
+>
+
+Octo 能把蘑菇抓起来往布上放，但有时还没移到布的上方就松开了夹爪。如果多采样几次，候选动作里可能就有继续夹紧的动作。V-GPS 的思路很简单，额外训练一个 Critic，帮 VLA 从中挑一个。
+
+![Figure 1 · 冻结原策略，用当前图像、语言指令和候选动作计算 Q 值，再从中选择动作执行。](https://pic.hana0721.top/vgps-fig1.241013816.webp?v=6df7e9815)
+
+作者把 Bridge V2 和 Fractal 的示教混在一起，每条轨迹最后三步的奖励设为 0，其余为 -1，用 Cal-QL 训练 Critic。它自己编码图像和指令，只需要 VLA 提供候选动作。考虑到是 2024 年的工作，我觉得最有意思的地方是**同一个 Critic 可以在不同的 VLA 上复用**。在 [SIMPLER](https://arxiv.org/html/2410.13816v1#S6.SS3) 里，三个版本的 Octo、RT-1-X 和 OpenVLA 共用一个 Critic，五个模型各自在六个任务上的平均成功率都有提升。[真机](https://arxiv.org/html/2410.13816v1#S6.SS2)只测了 Octo-small-1.5，平均成功率从 24% 提到了 44%。
+
+不过看了 [Octo 的评测代码](https://github.com/nakamotoo/SimplerEnv/blob/main/simpler_env/policies/octo/octo_model.py#L216-L254)，每次采样出来的是 4 步的 Action Chunk，Critic 却只拿第一步的 7 维动作打分。如果两段动作开头差不多，区别在于第三步要不要松开夹爪，这次打分就很难区分它们。
+
+多次采样的开销也是个问题。Octo-small 支持批量采样，采 50 个候选动作时，[单步推理耗时](https://arxiv.org/html/2410.13816v1#A7)从 75.2 ms 增加到 119.6 ms。当时的 OpenVLA 还得逐次前向，论文没报这部分耗时。
 </ArxivRating>
