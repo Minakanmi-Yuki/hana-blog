@@ -1,0 +1,107 @@
+---
+title: 'VLA 纠偏的三条技术路线与一些思考'
+publishDate: 2027-01-01
+description: '从 18 篇论文出发，聊聊如何用纠偏数据训练 VLA、修正动作和筛选动作，以及纠偏对泛化能力的影响。'
+heroImage: { src: 'https://pic.hana0721.top/71187447_p0_master1200.13mdb6lism.webp', color: '#5289B3' }
+category: 'research'
+pixivLink: '71187447'
+tags:
+  - 'Robot Learning'
+  - 'Embodied AI'
+  - 'VLA'
+---
+
+同样是抓取时夹爪没对准，有的工作让 VLA 学会自己调整，有的给它预测的动作加一个残差，还有的让它多采样几次，再挑一条执行。
+
+图中 $x$ 表示当前观测和任务指令，$a$ 表示 VLA 生成的动作序列。蓝色标出各自训练的模块。
+
+<picture>
+  <source media="(max-width: 660px)" srcset="https://pic.hana0721.top/vla-correction-routes-mobile.13mnmps9wm.webp?v=1a" />
+  <img src="https://pic.hana0721.top/vla-correction-routes.5moopoxquf.webp?v=1a" alt="左图用纠偏数据更新策略参数，中图将残差加到原动作上，右图用评价器从多条候选动作中选出一条。" />
+</picture>
+
+后两种都可以冻结 VLA，区别在于能不能产生新的动作。以残差纠偏为例，哪怕原动作偏了，也可以通过 $\Delta a$ 把它修回来。而如果所有候选动作都没对准，评价器再准也只能从中挑一条。
+
+## 用纠偏数据微调 VLA
+
+这条路线最直接的问题是，机器人出错以后的动作从哪里来？
+
+[PLD](/blog/paper-reading-eba5#pld) 让 VLA 先自己跑一段，再由仿真里训练的残差 RL 专家接管。[FLARE](/blog/paper-reading-eba6#flare) 的 Retry 更简单，随机把机械臂移开，再通过运动学插值接回下一段示教。前者能采到 VLA 自己容易犯的错误，后者只需要已有的成功示教，就能构造大量从不同位姿恢复的轨迹。
+
+我觉得 PLD 用单任务专家挺合理。既然专家只负责生成数据，就可以分任务去优化，最后汇总轨迹做一次多任务 SFT。即使某个专家过拟合了训练环境，部署时也不会直接干预其他任务的动作。
+
+如果连失败过程也想利用，就得告诉模型哪些动作值得学。[RePO-VLA](/blog/paper-reading-eba6#repo-vla) 和 RECAP 的思路很像，都是把动作质量作为条件输入 VLA。RECAP 用二值化的 Advantage，RePO-VLA 则给纯失败轨迹估计一个进度分数，再按时间衰减，越接近失败的动作分数越低。
+
+## 修正 VLA 生成的动作
+
+同样训练残差 RL 专家，[VLaRL](/blog/paper-reading-eba5#vlarl) 把它保留到了真机上。每次 VLA 给出动作序列 $A$，残差策略根据当前观测预测修正量 $\Delta A$，再按权重 $w$ 加回去。
+
+$$
+A_{\mathrm{final}}=A+w\odot\Delta A
+$$
+
+这里有两个问题。**什么时候改？具体改哪一维？** [CommitFlow](/blog/paper-reading-eba5#commitflow) 在双臂交接时先判断接收方有没有抓稳，没抓稳就暂缓另一只手松开。[GeoRefiner](/blog/paper-reading-eba5#georefiner) 则把权重细化到每一步动作的每个维度。
+
+[BORA](/blog/paper-reading-eba5#bora) 和 [BEE](/blog/paper-reading-eba6#bee) 都用人工接管数据训练残差策略。BORA 用 Critic 比较纠偏前后的动作，BEE 还考虑了人类纠偏的不确定性。比如人每次接管都把夹爪往左移，但对腕部旋转的调整差异很大，那训练时就应该对平移约束得更紧。
+
+有些工作把纠偏的位置往前移了。[FailPatch](/blog/paper-reading-eba5#failpatch) 从失败视频里定位出错的起点，在动作隐空间里把出错后的特征往成功样本靠。[PreFlight](/blog/paper-reading-eba5#preflight) 把 Agent 的空间判断转成几何约束，[Residual Velocity Steering](/blog/paper-reading-eba6#residual-velocity-steering) 则从示教库检索速度残差，两者都在去噪过程中介入。
+
+碰到运动中的物体或者需要持续接触的任务，纠偏还可以利用额外的观测。[Aegis-VLA](/blog/paper-reading-eba6#aegis-vla) 用世界模型预测物体接下来往哪里移动。[VLA-Touch](/blog/paper-reading-eba6#vla-touch) 直接从 VLA 给出的动作出发，每执行一小段就更新触觉信息，再修正下一段。
+
+## 从候选动作中择优
+
+这类方法把问题留给了评价器。同一个观测下，VLA 采样出几条不同的抓取轨迹，凭什么选其中一条？
+
+[V-GPS](/blog/paper-reading-eba6#v-gps) 用离线强化学习训练一个 Critic，换一个 VLA 还能复用。不过对于 Action Chunk，它只给第一步打分。如果几条轨迹都是先伸手，差别出在后面什么时候闭合夹爪，只看第一步就很难区分。
+
+[TACO](/blog/paper-reading-eba6#taco) 给整段动作打分。它用 CFN 近似估计专家示教数据的占用度量，倾向于选在相似场景下专家经常做的动作。我比较好奇，换到新场景，恰好需要一个示教里很少见的动作时，这个评价器会不会把它过滤掉？
+
+## 一些思考
+
+### 纠偏以后，原本会做的任务还能不能做？
+
+这是我看这批论文时最关心的问题。微调 VLA 可能带来灾难性遗忘，[Reshaping Action Flow](/blog/paper-reading-eba5#reshaping-action-flow) 专门修改了 Flow Matching 的监督目标，并通过梯度投影缓解遗忘。但即使冻结了 VLA，外挂的残差策略也可能把原本正确的动作改错。
+
+以 [FailPatch](/blog/paper-reading-eba5#failpatch) 为例，π₀.₅ 在 RoboTwin 的 50 个任务上联合训练过，作者只选了 4 个任务做纠偏。其实剩下的 46 个任务就很值得测。
+
+[PLD 在 LIBERO-90 上](https://arxiv.org/html/2511.00091v1#A1.T3)做过类似的对照。只用 10% 的任务微调 π₀，相比普通示教，已见任务成功率从 79.6% 提高到 94.1%，未见任务则从 21.4% 提高到 24.4%。收益主要集中在域内。
+
+对于基座原本做不好的任务，我想看纠偏能力能否迁移过去。对于基座本来就能做好的任务，我更想知道**加上纠偏模块后，有多少原本成功的轨迹反而失败了**。如果只看平均成功率，这两部分变化很容易抵消。
+
+### 什么时候应该放弃纠偏？
+
+VLaRL 的残差随观测变化，缩放系数却始终是 0.1。能不能让残差头同时预测一个置信度 $c_t$，估计这次修正有多大把握比原始动作做得更好？
+
+$$
+A_{\mathrm{final}}=A_{\mathrm{VLA}}+0.1c_t\Delta A
+$$
+
+面对没见过的任务，如果纠偏策略没有把握，就尽量保留原始 VLA 的动作。这里比较难的是怎么监督这个置信度。人类纠偏是否一致、动作是否符合几何约束，都只能回答其中一部分。
+
+### 执行偏了，还是一开始就选错了？
+
+[VLA-Corrector](/blog/paper-reading-eba5#vla-corrector) 用一个轻量的动力学模型预测执行动作后的状态变化。实际观测和预测持续不一致，就中断当前 Action Chunk，重新规划。这套方法很适合处理执行过程中的外界扰动。
+
+但如果指令要求抓红色方块，VLA 却伸向了蓝色方块，只要机械臂确实按预测靠近了蓝色方块，纠偏就可能根本不会触发。**动作的执行结果符合预期，不代表动作本身就选对了。**
+
+### 任务多起来以后，纠偏策略能否复用？
+
+[DyGRO-VLA](/blog/paper-reading-eba5#dygro-vla) 在 LIBERO 的 40 个任务上增加残差专家的数量，证明了 MoE 有用。不过 LIBERO 本身就有四组任务，组内的任务也比较相似。我会好奇，直接根据任务 ID 分配专家，效果和学习一个 Router 相比会怎么样？
+
+如果要讨论 Cross-Task Scaling，我更想看随着训练任务数量增加，未见任务上的纠偏效果能不能提高，或者适配一个新任务需要的纠偏数据能不能减少。
+
+### 简单的数据增强能做到什么程度？
+
+[FLARE 的消融实验](https://arxiv.org/html/2608.26645#S5.T3)里，仅靠扰动和运动学插值生成 Retry 数据，就把四组实验的平均成功率从 60.5% 提到了 70%。再额外采集恢复示教、为不同物体训练 Reset LoRA、引入 Gemini 在线调度，成功率提升到了 73.5%。
+
+RePO-VLA 在真机纠偏数据较少时，完整方法的表现也不如直接拿纠偏片段做 SFT。后来把纠偏数据扩大到四倍，效果确实好了很多，但我更想看到一个同样用四倍纠偏数据、只做第一阶段 SFT 的对照。
+
+### 纠偏来得及吗？
+
+GeoRefiner 迁移时只需要微调 0.9M 参数，但部署时还得跑一个约 400M 参数的纠偏模块，两路图像也要再过一遍 DINOv2。TACO 复用了 KV Cache，采样 32 条动作时，推理延迟依然是单次采样的三倍左右。PreFlight 在 RoboDojo 上单回合平均耗时从 38 秒增加到了近 5 分钟。
+
+纠偏本身就依赖最新的观测。如果机械臂已经开始执行下一段动作，上一帧算出来的修正量还有多大用处？
+
+---
+
+这批论文看下来，我比较想继续做的是一个轻量的跨任务残差策略。除了学会怎么改动作，还希望它能判断这次修正有没有把握。**换到一个没见过的任务，能帮上忙的时候纠偏，没把握的时候就把动作交还给原来的 VLA。**
