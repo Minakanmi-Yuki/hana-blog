@@ -11,6 +11,10 @@ export interface SidebarCollection {
   title: string
   description: string
   href: string
+  category: string
+  updated: Date
+  tags: string[]
+  coverImage?: CollectionEntry<'blog'>['data']['heroImage']
   count: number
 }
 
@@ -194,60 +198,36 @@ export function getCollectionsByCategory(collections: Collections, category: str
   return collections.filter((collection) => collection.data.category === category)
 }
 
-const sidebarCollectionRules = [
+export const sections = [
+  { slug: 'research', zh: '科研', en: 'Research' },
+  { slug: 'tech', zh: '技术', en: 'Technical' },
+  { slug: 'daily', zh: '学习', en: 'Learning' },
+  { slug: 'game', zh: '游戏', en: 'Games' },
+  { slug: 'journal', zh: '月记', en: 'Journal' },
+  { slug: 'other', zh: '其他', en: 'Other' }
+]
+
+type Series = {
+  key: string
+  category: string
+  prefixes: string[]
+  title: { zh: string; en: string }
+  description: { zh: string; en: string }
+}
+
+const series: Series[] = [
   {
-    key: 'piper-infra',
-    title: {
-      zh: 'Piper Infra：从硬件接入到可复现实验',
-      en: 'Piper Infra: From Hardware to Reproducible Experiments'
-    },
+    category: 'research',
+    key: 'vla-topics',
+    prefixes: ['vla-'],
+    title: { zh: 'VLA 专题与思考', en: 'VLA Perspectives' },
     description: {
-      zh: 'Piper 单臂、夹爪与手部 D435 的接入、控制、标定与实验记录',
-      en: 'Connectivity, control, calibration, and experiment records for a Piper arm and hand camera'
-    },
-    slugPrefix: 'piper-infra-',
-    entryHref: '/blog/piper-infra-0'
+      zh: '从多篇论文出发，梳理视觉语言动作模型的技术路线。',
+      en: 'Comparative studies of vision-language-action models.'
+    }
   },
   {
-    key: 'rl-notes',
-    title: {
-      zh: 'RL 笔记系列',
-      en: 'RL Notes Series'
-    },
-    description: {
-      zh: '强化学习学习笔记与专题整理',
-      en: 'Reinforcement learning study notes and topics'
-    },
-    slugPrefix: 'rl-note-',
-    entryHref: '/blog/rl-note-1'
-  },
-  {
-    key: 'robotic-grasp-detection',
-    title: {
-      zh: 'Robotic Grasp Detection 技术笔记',
-      en: 'Robotic Grasp Detection Notes'
-    },
-    description: {
-      zh: '平行夹爪抓取检测的几何、表示、数据、语义与执行',
-      en: 'Geometry, representations, data, semantics, and execution for parallel-jaw grasp detection'
-    },
-    slugPrefix: 'robotic-grasp-detection-',
-    entryHref: '/blog/robotic-grasp-detection-0'
-  },
-  {
-    key: 'embodied-paper-reading',
-    title: {
-      zh: 'Embodied AI Paper Reading',
-      en: 'Embodied AI Paper Reading'
-    },
-    description: {
-      zh: 'Embodied AI 论文阅读合集',
-      en: 'Embodied AI paper reading collection'
-    },
-    slugPrefix: 'paper-reading-eba',
-    entryHref: '/blog/paper-reading-eba1'
-  },
-  {
+    category: 'research',
     key: 'paper-deep-dive',
     title: {
       zh: 'Paper Deep Dive',
@@ -257,10 +237,10 @@ const sidebarCollectionRules = [
       zh: '具身智能论文精读系列',
       en: 'Embodied AI paper deep dive series'
     },
-    slugPrefix: 'paper-deep-dive-',
-    entryHref: '/blog/paper-deep-dive-act'
+    prefixes: ['paper-deep-dive-']
   },
   {
+    category: 'research',
     key: 'embodied-benchmarks',
     title: {
       zh: '具身智能 Benchmark',
@@ -270,119 +250,203 @@ const sidebarCollectionRules = [
       zh: '具身智能 Benchmark 的任务、数据与模型评测指南',
       en: 'Tasks, datasets, and model evaluation guides for embodied AI benchmarks'
     },
-    slugPrefix: 'embodied-benchmark-',
-    entryHref: '/blog/embodied-benchmark-libero'
+    prefixes: ['embodied-benchmark-']
   },
   {
+    category: 'tech',
+    key: 'piper-infra',
+    title: {
+      zh: 'Piper Infra：从硬件接入到可复现实验',
+      en: 'Piper Infra: From Hardware to Reproducible Experiments'
+    },
+    description: {
+      zh: 'Piper 单臂、夹爪与手部 D435 的接入、控制、标定与实验记录',
+      en: 'Connectivity, control, calibration, and experiment records for a Piper arm and hand camera'
+    },
+    prefixes: ['piper-infra-']
+  },
+  {
+    category: 'daily',
+    key: 'robotic-grasp-detection',
+    title: {
+      zh: 'Robotic Grasp Detection 技术笔记',
+      en: 'Robotic Grasp Detection Notes'
+    },
+    description: {
+      zh: '平行夹爪抓取检测的几何、表示、数据、语义与执行',
+      en: 'Geometry, representations, data, semantics, and execution for parallel-jaw grasp detection'
+    },
+    prefixes: ['robotic-grasp-detection-']
+  },
+  {
+    category: 'research',
+    key: 'embodied-paper-reading',
+    prefixes: ['paper-reading-eba'],
+    title: { zh: '具身智能', en: 'Embodied AI' },
+    description: {
+      zh: '从机器人感知到操作策略的论文阅读笔记。',
+      en: 'Papers on robot perception and manipulation.'
+    }
+  },
+  {
+    category: 'research',
+    key: 'multimodal',
+    prefixes: ['paper-reading-vlm', 'paper-reading-mllm', 'paper-reading-umllm'],
+    title: { zh: '视觉语言与多模态', en: 'Vision & Multimodality' },
+    description: {
+      zh: 'VLM、多模态大模型与统一理解生成模型。',
+      en: 'VLMs, multimodal LLMs and unified generation.'
+    }
+  },
+  {
+    category: 'research',
+    key: 'vision-methods',
+    prefixes: ['paper-reading-cv', 'paper-reading-bm'],
+    title: { zh: '计算机视觉与基础方法', en: 'Computer Vision & Foundations' },
+    description: {
+      zh: '视觉模型与机器学习基础方法的论文笔记。',
+      en: 'Visual models and core machine learning methods.'
+    }
+  },
+  {
+    category: 'research',
+    key: 'language-models',
+    prefixes: ['paper-reading-llm'],
+    title: { zh: '大语言模型', en: 'Large Language Models' },
+    description: {
+      zh: '语言模型的架构、训练与推理。',
+      en: 'Notes on language model architecture, training and inference.'
+    }
+  },
+  {
+    category: 'research',
+    key: 'marl',
+    prefixes: ['paper-reading-marl'],
+    title: { zh: '多智能体强化学习', en: 'Multi-Agent RL' },
+    description: {
+      zh: '多智能体强化学习方向的论文精读。',
+      en: 'Close readings of multi-agent RL papers.'
+    }
+  },
+  {
+    category: 'tech',
     key: 'vibe-coding',
-    title: {
-      zh: 'Vibe Coding Series',
-      en: 'Vibe Coding Series'
-    },
+    prefixes: ['vibe-coding-'],
+    title: { zh: 'AI 编程工具', en: 'AI Coding Tools' },
     description: {
-      zh: 'Vibe Coding 系列文章',
-      en: 'Posts in the Vibe Coding series'
-    },
-    slugPrefix: 'vibe-coding-',
-    entryHref: '/blog/vibe-coding-1'
+      zh: '从 Windows 环境配置到 Claude、Codex 和 Gemini CLI。',
+      en: 'Set up and use Claude, Codex and Gemini CLI.'
+    }
   },
   {
+    category: 'tech',
+    key: 'remote-development',
+    prefixes: ['openssh-', 'vscode-ssh-', 'scp-', 'tmux-', 'rustdesk-'],
+    title: { zh: '远程开发', en: 'Remote Development' },
+    description: {
+      zh: 'SSH 连接、文件传输、会话管理与远程桌面。',
+      en: 'SSH, file transfers, persistent sessions and remote desktops.'
+    }
+  },
+  {
+    category: 'tech',
+    key: 'linux-workspace',
+    prefixes: ['linux-', 'matlab-', 'vim-'],
+    title: { zh: 'Linux 环境与工具', en: 'Linux Workspace' },
+    description: {
+      zh: '配置深度学习环境、代理、MATLAB 和 Vim。',
+      en: 'Deep learning environments, proxies, MATLAB and Vim.'
+    }
+  },
+  {
+    category: 'tech',
+    key: 'git-workflow',
+    prefixes: ['github-', 'shared-server-git-', 'upload-project-to-github', 'git-'],
+    title: { zh: 'Git 与 GitHub', en: 'Git & GitHub' },
+    description: {
+      zh: '从本地认证、首次推送到共享服务器上的版本管理。',
+      en: 'Authentication, first pushes and shared-server workflows.'
+    }
+  },
+  {
+    category: 'daily',
+    key: 'rl-notes',
+    prefixes: ['rl-note-'],
+    title: { zh: '强化学习笔记', en: 'Reinforcement Learning' },
+    description: {
+      zh: '从入门到 Actor-Critic、多智能体算法与 GRPO。',
+      en: 'From the basics to actor-critic, multi-agent methods and GRPO.'
+    }
+  },
+  {
+    category: 'game',
     key: 'galgame-rating',
-    title: {
-      zh: 'Galgame 简评系列',
-      en: 'Galgame Rating Series'
-    },
-    description: {
-      zh: 'Galgame 简评与补丁页合集',
-      en: 'Galgame reviews and patch pages'
-    },
-    slugPrefix: 'galgame-',
-    entryHref: '/blog/galgame-1'
+    prefixes: ['galgame-'],
+    title: { zh: 'Galgame 简评', en: 'Galgame Reviews' },
+    description: { zh: '视觉小说游玩记录与短评。', en: 'Visual novel playthroughs and reviews.' }
   },
   {
+    category: 'game',
     key: 'sts-guide',
-    title: {
-      zh: 'Slay The Spire 系列攻略',
-      en: 'Slay The Spire Guide Series'
-    },
+    prefixes: ['sts-'],
+    title: { zh: '杀戮尖塔攻略', en: 'Slay the Spire' },
     description: {
-      zh: 'Slay The Spire 攻略与思路合集',
-      en: 'Slay The Spire guides and strategy notes'
-    },
-    slugPrefix: 'sts-',
-    entryHref: '/blog/sts-silent-cards-rating'
+      zh: '从静默猎手的卡牌评价聊到构筑思路。',
+      en: 'Silent card ratings and deck building.'
+    }
   }
-] as const
+]
 
-type SidebarRule = (typeof sidebarCollectionRules)[number]
+// Keep new posts visible even before a dedicated series is added.
+const rules = [
+  ...series,
+  ...sections.map(({ slug, zh, en }) => ({
+    category: slug,
+    key: slug + '-notes',
+    prefixes: [],
+    title: { zh: zh + '杂记', en: en + ' Notes' },
+    description: { zh: '尚未独立成系列的文章。', en: 'Standalone posts in this section.' }
+  }))
+]
 
-function normalizePostId(id: string) {
-  return id.replace(/\/index(?:-en)?\.(md|mdx)$/u, '')
+export function seriesFor(post: Collections[number]) {
+  const category = sections.find((section) => section.slug === post.data.category)?.slug ?? 'other'
+  return rules.find(
+    (rule) =>
+      rule.category === category &&
+      (!rule.prefixes.length || rule.prefixes.some((prefix) => post.id.startsWith(prefix)))
+  )!
 }
 
 export function getSidebarCollections(
-  collections: Collections,
-  locale: 'zh' | 'en' = 'zh',
-  options: {
-    preferCategory?: string
-    limit?: number
-  } = {}
+  posts: Collections,
+  locale: 'zh' | 'en'
 ): SidebarCollection[] {
-  const localePrefix = locale === 'en' ? '/en' : ''
-  const { preferCategory, limit } = options
-
-  const items = sidebarCollectionRules
-    .map((rule, index) => {
-      const matchedPosts = collections.filter((collection) =>
-        normalizePostId(collection.id).startsWith(rule.slugPrefix)
-      )
-      const count = matchedPosts.length
-      const categoryMatched =
-        typeof preferCategory === 'string'
-          ? matchedPosts.some((post) => post.data.category === preferCategory)
-          : false
-
-      return {
-        index,
+  const base = locale === 'en' ? '/en' : ''
+  return rules.flatMap((rule) => {
+    const members = getCollectionPostsByKey(posts, rule.key)
+    if (!members.length) return []
+    const coverImage = sortMDByDateAsc(members).find((post) => post.data.heroImage)?.data.heroImage
+    const latest = Math.max(...members.map(({ data }) => +(data.updatedDate ?? data.publishDate)))
+    return [
+      {
         key: rule.key,
+        category: rule.category,
         title: rule.title[locale],
         description: rule.description[locale],
-        href: `${localePrefix}/collection/${rule.key}`,
-        count,
-        categoryMatched
+        href: `${base}/collection/${rule.key}`,
+        coverImage,
+        updated: new Date(latest),
+        tags: getPopularTags(members, 3),
+        count: members.length
       }
-    })
-    .filter((item) => item.count > 0)
-    .sort((a, b) => {
-      if (a.categoryMatched !== b.categoryMatched) {
-        return a.categoryMatched ? -1 : 1
-      }
-      return a.index - b.index
-    })
-
-  const limitedItems = typeof limit === 'number' ? items.slice(0, Math.max(0, limit)) : items
-
-  return limitedItems.map(({ key, title, description, href, count }) => ({
-    key,
-    title,
-    description,
-    href,
-    count
-  }))
-}
-
-export function getSidebarCollectionRule(key: string): SidebarRule | undefined {
-  return sidebarCollectionRules.find((rule) => rule.key === key)
+    ]
+  })
 }
 
 export function getCollectionPostsByKey<T extends CollectionKey>(
   collections: CollectionEntry<T>[],
   key: string
 ) {
-  const rule = getSidebarCollectionRule(key)
-  if (!rule) return []
-
-  return collections.filter((collection) =>
-    normalizePostId(collection.id).startsWith(rule.slugPrefix)
-  )
+  return collections.filter((post) => seriesFor(post).key === key)
 }

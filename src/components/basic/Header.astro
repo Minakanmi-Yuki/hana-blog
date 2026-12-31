@@ -18,7 +18,7 @@ const allCategories = getUniqueCategories(allCollections)
 // Define category display names and filter allowed categories
 const categoryMap: Record<string, string> = {
   'tech': 'Technical',
-  'daily': 'Daily Life',
+  'daily': 'Learning',
   'research': 'Research',
   'journal': 'Month Journal',
   'game': 'Game'
@@ -81,6 +81,7 @@ function getLocalizedUrl(locale: string | undefined, path: string) {
                   {/* Dropdown menu */}
                   <div class='dropdown-menu absolute right-0 top-full mt-0 w-48 rounded-xl border border-border bg-background/80 shadow-lg backdrop-blur-md dark:bg-muted/80 md:left-0 md:right-auto' style='z-index: 9999;'>
                     <div class='py-1'>
+                      <a class='category-link block border-b px-4 py-2 text-sm hover:text-primary' href={getLocalizedUrl(Astro.currentLocale, '/collection')}>All Collections</a>
                       {categories.map((category) => (
                         <a
                           href={getLocalizedUrl(Astro.currentLocale, `/blog/${category.slug}`)}

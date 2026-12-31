@@ -2,29 +2,44 @@
 import { Image } from 'astro:assets'
 import { render, type CollectionEntry, type CollectionKey } from 'astro:content'
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import type { HTMLTag, Polymorphic } from 'astro/types'
+import type { HTMLTag } from 'astro/types'
 
 import { Button, FormattedDate, Icon } from '@/components/user'
+import type { SidebarCollection } from '@/server'
 import { cn } from '@/utils'
 
-type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }> & {
-  post: CollectionEntry<CollectionKey>
+type PreviewSource =
+  | { post: CollectionEntry<CollectionKey>; collection?: never }
+  | { collection: SidebarCollection; post?: never }
+
+type Props = PreviewSource & {
+  as?: HTMLTag
   detailed?: boolean
   class?: string
 }
 
-const { as: Tag = 'div', post, detailed = false, class: className } = Astro.props
-
-const { id, data } = post
-
+const { as: Tag = 'div', post, collection, detailed = false, class: className }: Props = Astro.props
+const data = collection
+  ? {
+      title: collection.title,
+      description: collection.description,
+      tags: collection.tags,
+      heroImage: collection.coverImage,
+      draft: false,
+      language: undefined
+    }
+  : post.data
+const href = collection ? collection.href : getLocalizedUrl(Astro.currentLocale, `/blog/${post.id}`)
+const postDate = collection ? collection.updated : post.data.updatedDate ?? post.data.publishDate
 let minutesRead: string | undefined
-try {
-  const { remarkPluginFrontmatter } = await render(post)
-  minutesRead = remarkPluginFrontmatter?.minutesRead as string | undefined
-} catch {
-  minutesRead = undefined
+if (post) {
+  try {
+    const { remarkPluginFrontmatter } = await render(post)
+    minutesRead = remarkPluginFrontmatter?.minutesRead as string | undefined
+  } catch {
+    minutesRead = undefined
+  }
 }
-const postDate = data.updatedDate ?? data.publishDate
 
 const heroImageProps = data.heroImage
   ? {
@@ -64,7 +79,7 @@ function getLocalizedUrl(locale: string | undefined, path: string) {
       !detailed && 'sm:flex-row',
       detailed && data.heroImage && 'max-md:pt-24'
     )}
-    href={getLocalizedUrl(Astro.currentLocale, `/blog/${id}`)}
+    {href}
     data-astro-prefetch
   >
     {
@@ -86,7 +101,7 @@ function getLocalizedUrl(locale: string | undefined, path: string) {
     <Tag class='z-10 flex-grow'>
       {/* title */}
       <div class='flex justify-between'>
-        <div class={detailed && 'font-medium'}>
+        <div class={detailed ? 'font-medium' : undefined}>
           {data.draft && <span class='text-red-500'>(Draft) </span>}
           {data.title}
         </div>
@@ -125,6 +140,14 @@ function getLocalizedUrl(locale: string | undefined, path: string) {
               {data.description}
             </p>
             <div class='flex items-center gap-2 py-1.5 text-sm italic leading-4 text-muted-foreground sm:py-3'>
+              {collection && (
+                <span class='flex items-center gap-1'>
+                  <Icon name='package' class='size-4' />
+                  {Astro.currentLocale === 'en'
+                    ? `${collection.count} ${collection.count === 1 ? 'post' : 'posts'}`
+                    : `共 ${collection.count} 篇`}
+                </span>
+              )}
               {/* reading time */}
               {minutesRead && (
                 <span class='flex items-center gap-1'>

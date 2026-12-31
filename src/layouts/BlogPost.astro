@@ -8,6 +8,7 @@ import 'katex/dist/katex.min.css'
 import { Comment, MediumZoom } from '@/components/advanced'
 import { ArticleBottom, Copyright, Hero, TOC } from '@/components/pages'
 import PageLayout from '@/layouts/ContentLayout.astro'
+import { seriesFor } from '@/server'
 import { integ } from '@/site-config'
 
 interface Props {
@@ -34,6 +35,9 @@ const {
   comment: enableComment
 } = data
 
+const series = seriesFor(Astro.props.post)
+const english = Astro.currentLocale === 'en'
+const directory = english ? '/en/collection' : '/collection'
 const socialImage = heroImage
   ? typeof heroImage.src === 'string'
     ? heroImage.src
@@ -46,11 +50,19 @@ const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--tw-tex
 <PageLayout
   meta={{ articleDate, description, ogImage: socialImage, title }}
   highlightColor={primaryColor}
-  back='/blog'
 >
   {!!headings.length && <TOC {headings} slot='sidebar' />}
 
-  <Hero {data} {remarkPluginFrontmatter} slot='header' />
+  <Fragment slot='header'>
+    <nav class='mb-4 flex gap-2 text-sm text-muted-foreground'>
+      <a class='hover:text-primary' href={directory}>{english ? 'Collections' : '全部合集'}</a>
+      <span aria-hidden='true'>/</span>
+      <a class='hover:text-primary' href={directory + '/' + series.key}>
+        {series.title[english ? 'en' : 'zh']}
+      </a>
+    </nav>
+    <Hero {data} {remarkPluginFrontmatter} />
+  </Fragment>
 
   <slot />
 

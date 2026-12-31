@@ -1,0 +1,134 @@
+---
+import { sections, type SidebarCollection } from '@/server'
+
+import PageLayout from '@/layouts/BaseLayout.astro'
+import PostPreview from '@/components/pages/PostPreview.astro'
+import { Button, Icon } from '@/components/user'
+
+interface Props {
+  locale: 'zh' | 'en'
+  collections: SidebarCollection[]
+  category?: string
+  tags?: string[]
+}
+const { locale, collections, category, tags = [] } = Astro.props
+const zh = locale === 'zh'
+const base = zh ? '' : '/en'
+const active = sections.filter((section) =>
+  collections.some((item) => item.category === section.slug)
+)
+const groups = active.filter((section) => !category || section.slug === category)
+const visible = collections
+  .filter((item) => !category || item.category === category)
+  .sort((a, b) => b.updated.getTime() - a.updated.getTime())
+const count = visible.reduce((sum, item) => sum + item.count, 0)
+const title = category ? groups[0].en : 'Collections'
+const index = active.findIndex((section) => section.slug === category)
+const previous = active[(index + active.length - 1) % active.length]
+const next = active[(index + 1) % active.length]
+const meta = { title, description: visible.map((item) => item.title).join(' · ') }
+---
+
+<PageLayout {meta} lang={locale}>
+  <main class='mt-6 lg:mt-10'>
+    <div id='content-header' class='animate mb-6 mt-6 flex items-center gap-2 sm:mt-10'>
+      {!category && <Icon name='package' class='size-5' />}
+      <h1 class='text-3xl font-medium'>{title}</h1>
+      {
+        category && active.length > 1 && (
+          <>
+            <a
+              class='p-1 hover:text-primary'
+              href={base + '/blog/' + previous.slug}
+              aria-label={previous.en}
+            >
+              <Icon name='up' class='size-5' />
+            </a>
+            <a
+              class='p-1 hover:text-primary'
+              href={base + '/blog/' + next.slug}
+              aria-label={next.en}
+            >
+              <Icon name='chevron-down' class='size-5' />
+            </a>
+          </>
+        )
+      }
+    </div>
+    <div class:list={[category && 'grid gap-y-12 sm:grid-cols-[3fr_1fr] sm:gap-x-8']}>
+      <div id='content' class='animate'>
+        <div class='mb-5 flex flex-wrap justify-between gap-2 text-sm'>
+          <span class='text-muted-foreground'
+            >{
+              zh
+                ? `${visible.length} 个合集 · ${count} 篇文章`
+                : `${visible.length} collections · ${count} posts`
+            }</span
+          >
+          <a href={base + '/archives'}>{zh ? '按年份归档' : 'View all posts by year'} →</a>
+        </div>
+        {
+          groups.map((section) => (
+            <section>
+              {!category && (
+                <h2 class='mb-3 mt-8 text-xl font-medium'>
+                  <a href={base + '/blog/' + section.slug}>{section.en} →</a>
+                </h2>
+              )}
+              <ul class:list={['grid grid-cols-1 gap-4 text-start', !category && 'md:grid-cols-2']}>
+                {visible
+                  .filter((item) => item.category === section.slug)
+                  .map((collection) => (
+                    <PostPreview {collection} detailed />
+                  ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+      {
+        category && (
+          <aside class='animate' id='sidebar'>
+            <h2 class='mb-4 flex items-center text-lg font-semibold'>
+              <Icon name='package' class='me-2' />
+              Collections
+            </h2>
+            <ul class='flex flex-col gap-3'>
+              {active.map((section) => (
+                <li>
+                  <a
+                    href={base + '/blog/' + section.slug}
+                    aria-current={section.slug === category ? 'page' : undefined}
+                    class='flex items-center justify-between rounded-xl border p-3 text-sm hover:bg-muted aria-[current=page]:bg-muted'
+                  >
+                    {section.en}
+                    <span class='text-xs text-muted-foreground'>
+                      {collections.filter((item) => item.category === section.slug).length}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a class='mt-4 block text-end text-sm' href={base + '/collection'}>
+              View all collections →
+            </a>
+            <h2 class='mb-4 mt-8 flex items-center text-lg font-semibold'>
+              <Icon name='tag-2' class='me-2' />
+              Tags
+            </h2>
+            <ul class='flex flex-wrap gap-2'>
+              {tags.map((tag) => (
+                <li>
+                  <Button title={tag} href={base + '/tags/' + tag} style='pill' />
+                </li>
+              ))}
+            </ul>
+            <a class='mt-4 block text-end text-sm' href={base + '/tags'}>
+              View all →
+            </a>
+          </aside>
+        )
+      }
+    </div>
+  </main>
+</PageLayout>
