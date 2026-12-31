@@ -1,7 +1,7 @@
 ---
 title: 'Paper Reading: Embodied AI 6'
 publishDate: 2026-12-30
-updatedDate: 2026-12-31
+updatedDate: 2027-01-01
 description: 从零开始的Embodied AI研究生活。
 heroImage: { src: 'https://pic.hana0721.top/99749488_p0_master1200.83an1pr7zr.webp', color: '#7A8791' }
 category: 'research'
@@ -220,4 +220,24 @@ $$
 实验做得比较充分，覆盖了四个仿真 Benchmark 和五个真机任务，在 π₀、π₀.₅ 和 OpenVLA 上均有提升。虽然通过共享 KV Cache 优化了并行推理，但采样 32 条动作时，[推理延迟](https://arxiv.org/pdf/2512.02834#page=10)仍然是单次采样的三倍左右。
 
 整体思路和 V-GPS 比较类似，用 CFN 近似估计专家示教数据的占用度量来筛选动作，这一点比较有意思。虽然实验做得比较充分，但整体方法还是比较 toy，多次采样带来的推理开销也不小。此外，这种偏向高频动作的选择策略是否会影响 VLA 原本的泛化能力，论文也没有进一步验证。
+</ArxivRating>
+
+## VLA-Touch
+
+<ArxivRating
+  id='2507.17294'
+  wrapMetadata
+  tldr='这篇工作采用了双系统的设计，将触觉信息同时引入 VLA 的高层决策和底层动作纠偏。'
+  rank={2}
+>
+
+![Figure 1 · VLA-Touch 的高层触觉规划与底层动作纠偏](https://pic.hana0721.top/vla-touch-fig1.250717294.webp?v=7b41f72f06)
+
+高层使用 Octopi 将触觉图像转换为物体的硬度、粗糙度等属性描述，随后结合视觉观测与任务指令，由 GPT-4o 进行任务规划，生成子任务指令供 RDT 执行。
+
+底层则额外训练了一个基于 BRIDGeR 的扩散控制器，采用 [Conditional 1D U-Net](https://github.com/jxbi1010/VLA-Touch/blob/main/VLA/residual_controller/bridge/networks/conditional_unet_1D_si.py) 作为骨干网络。以 RDT 输出的 Action Chunk 作为生成起点，结合 DINOv2 提取的视觉特征、机器人本体状态以及触觉力信号，学习从 VLA 预测动作到专家动作的映射。推理时将 Action Chunk 分段，利用最新的观测逐段进行纠偏。
+
+[实验](https://arxiv.org/html/2507.17294v2#S4)全部在真机上进行，包括杯子抓取与放置、擦盘子和芒果削皮三个任务。消融实验分别验证了触觉信息对高层决策和底层控制的作用，扩散控制器的表现也优于基于 LSTM 的残差策略。
+
+整体思路比较清晰，触觉在两个层面的作用也比较直观。高层解决选哪个物体的问题，底层解决接触过程中如何操作的问题。算是一篇中规中矩的工作。
 </ArxivRating>
